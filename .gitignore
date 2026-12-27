@@ -1,0 +1,5 @@
+tp2
+tp2.exe
+*.out
+*.o
+.vscode/
