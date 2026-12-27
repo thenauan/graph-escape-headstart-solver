@@ -1,64 +1,66 @@
-# Antecedência Mínima de Fuga em Grafo Ponderado (TP2 - Na Tora)
+> 🇧🇷 **Português:** [Leia este README em Português](README.pt-BR.md)
 
-Trabalho Prático 2 desenvolvido para a disciplina de **Algoritmos I** do Departamento de Ciência da Computação da **Universidade Federal de Minas Gerais (DCC/UFMG)**.
+# Minimum Escape Head Start in a Weighted Graph (TP2 - Na Tora)
 
----
-
-## 📌 Visão Geral do Projeto
-
-O mapa do campus é modelado como um grafo conexo simples e ponderado com $N$ salas e $M$ corredores bidirecionais de distância $d$. O personagem parte da sala $1$ rumo à saída na sala $N$, enquanto $K$ perseguidores partem simultaneamente de suas salas iniciais $k_i$ no instante $t = 0$.
-
-- O personagem percorre um corredor de distância $d$ em $d$ segundos.
-- Cada perseguidor percorre o mesmo corredor em $2d$ segundos.
-- Chegar a uma sala no mesmo instante que um perseguidor é permitido, mas não é possível passar por uma sala se algum perseguidor já chegou antes.
-
-O objetivo é determinar a **menor antecedência** $T \ge 0$ (saindo no instante $-T$) necessária para existir uma rota segura da sala $1$ até a sala $N$.
+Practical Assignment 2 developed for the **Algorithms I** course at the Department of Computer Science, **Federal University of Minas Gerais (DCC/UFMG)**.
 
 ---
 
-## 🏗️ Estratégia e Decisões de Implementação
+## 📌 Project Overview
 
-A solução combina **Dijkstra Multi-Origem** com **Busca Binária na Resposta**:
+The campus map is modeled as a simple connected weighted graph with $N$ rooms and $M$ bidirectional corridors of length $d$. The protagonist starts in room $1$ heading toward the exit in room $N$, while $K$ pursuers simultaneously leave their initial rooms $k_i$ at time $t = 0$.
 
-1. **Pré-processamento dos Perseguidores (Dijkstra Multi-Origem):**
-   - Todas as $K$ posições iniciais dos amigos são inseridas na fila de prioridade mínima (`priority_queue`) com tempo inicial `0`.
-   - O algoritmo calcula `distF[v]`, o menor instante em que qualquer perseguidor consegue alcançar a sala $v$, considerando o peso de cada aresta como $2d$.
+- The protagonist traverses a corridor of length $d$ in $d$ seconds.
+- Each pursuer traverses the same corridor in $2d$ seconds.
+- Reaching a room at the exact same instant as a pursuer is allowed, but passing through a room after a pursuer has already arrived is forbidden.
 
-2. **Busca Binária sobre a Antecedência (`low` .. `high`):**
-   - A viabilidade de escapar é monotônica em relação à antecedência $T$: se é possível escapar saindo $T$ segundos antes, também é possível para qualquer $T' > T$.
-   - Para cada candidato `mid`, executa-se um Dijkstra a partir da sala `1` com tempo inicial `start_time = -mid`.
-   - Uma transição $(u \to v)$ de peso $d$ só é relaxada se o tempo de chegada `d_u + w` satisfizer `d_u + w <= distF[v]`, garantindo que nenhum perseguidor chegue antes à sala $v$.
-   - Se o vértice $N$ for alcançado, a busca reduz o limite superior (`high = mid - 1`) para minimizar a resposta; caso contrário, eleva `low = mid + 1`.
-
-3. **Precisão e Desempenho:**
-   - Uso de inteiros de 64 bits (`long long`) para distâncias e limites de busca, evitando *overflow* para $N, M \le 10^5$ e $d \le 20000$.
-   - Otimização de I/O com `ios_base::sync_with_stdio(false)` e `cin.tie(NULL)`.
+The goal is to determine the **minimum head start** $T \ge 0$ (departing at time $-T$) needed so that a safe route exists from room $1$ to room $N$.
 
 ---
 
-## ⏱️ Análise de Complexidade
+## 🏗️ Strategy & Implementation Decisions
 
-* **Tempo:** $O\big((N + M) \log N \cdot \log(\text{MAX\_T})\big)$, onde o Dijkstra multi-origem custa $O((N + M) \log N)$ e a busca binária realiza $O(\log(\text{MAX\_T}))$ verificações via Dijkstra.
-* **Espaço:** $O(N + M)$, para armazenar a lista de adjacência, os vetores de distância (`distF`, `distA`) e as filas de prioridade.
+The solution combines **Multi-Source Dijkstra** with **Binary Search on the Answer**:
+
+1. **Pursuer Precomputation (Multi-Source Dijkstra):**
+   - All $K$ initial pursuer positions are pushed into a min-priority queue (`priority_queue`) with initial time `0`.
+   - The algorithm computes `distF[v]`, the earliest time any pursuer can reach room $v$, weighting each edge as $2d$.
+
+2. **Binary Search on the Head Start (`low` .. `high`):**
+   - Escape feasibility is monotonic with respect to the head start $T$: if escaping is possible when leaving $T$ seconds early, it remains possible for any $T' > T$.
+   - For each candidate `mid`, a Dijkstra search runs from room `1` starting at `start_time = -mid`.
+   - An edge $(u \to v)$ of weight $d$ is relaxed only if the arrival time `d_u + w` satisfies `d_u + w <= distF[v]`, ensuring no pursuer arrives at room $v$ earlier.
+   - If vertex $N$ is reached, the upper bound shrinks (`high = mid - 1`) to minimize the answer; otherwise, `low = mid + 1`.
+
+3. **Precision & Performance:**
+   - Uses 64-bit integers (`long long`) for distances and search bounds, preventing overflow for $N, M \le 10^5$ and $d \le 20000$.
+   - Fast I/O via `ios_base::sync_with_stdio(false)` and `cin.tie(NULL)`.
 
 ---
 
-## 🚀 Compilação e Execução
+## ⏱️ Complexity Analysis
+
+* **Time:** $O\big((N + M) \log N \cdot \log(\text{MAX\_T})\big)$, where the multi-source Dijkstra runs in $O((N + M) \log N)$ and the binary search performs $O(\log(\text{MAX\_T}))$ Dijkstra checks.
+* **Space:** $O(N + M)$, for the adjacency list, distance arrays (`distF`, `distA`), and priority queues.
+
+---
+
+## 🚀 Build & Run
 
 ```bash
-# Compilar com g++ (C++17)
+# Compile with g++ (C++17)
 g++ -O2 -std=c++17 tp2.cpp -o tp2
 
-# Ou via Makefile
+# Or via Makefile
 make
 
-# Executar redirecionando a entrada padrão
-./tp2 < entrada.txt
+# Run with standard input redirection
+./tp2 < input.txt
 ```
 
-### Exemplos
+### Examples
 
-**Entrada 1:**
+**Input 1:**
 ```text
 4 3 1
 1 2 40
@@ -67,12 +69,12 @@ make
 3
 ```
 
-**Saída 1:**
+**Output 1:**
 ```text
 20
 ```
 
-**Entrada 2:**
+**Input 2:**
 ```text
 5 4 3
 1 2 10
@@ -82,7 +84,7 @@ make
 1 4 3
 ```
 
-**Saída 2:**
+**Output 2:**
 ```text
 0
 ```
